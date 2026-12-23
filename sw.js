@@ -1,4 +1,4 @@
-const CACHE_NAME = 'freekiteewwww-v2';
+const CACHE_NAME = 'freekiteewwww-v3';
 
 self.addEventListener('install', (e) => {
     self.skipWaiting();
