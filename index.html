@@ -3,19 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>freekiteewwww</title>
+    <title id="page-title">freekiteewwww</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#075E54">
+    <meta name="theme-color" id="meta-theme" content="#075E54">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --theme-primary: #075E54;
+            --theme-accent: #25D366;
+        }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; overflow: hidden; }
-        .wa-header { background-color: #075E54; color: white; }
+        .bg-primary { background-color: var(--theme-primary) !important; }
+        .text-primary { color: var(--theme-primary) !important; }
+        .bg-accent { background-color: var(--theme-accent) !important; }
+        .border-primary { border-color: var(--theme-primary) !important; }
         .wa-bg { background-color: #efeae2; background-image: radial-gradient(#d1d7db 1px, transparent 1px); background-size: 20px 20px; }
         .msg-sent { background-color: #d9fdd3; border-radius: 8px 0px 8px 8px; }
         .msg-recv { background-color: #ffffff; border-radius: 0px 8px 8px 8px; }
-        .tab-active { border-bottom: 3px solid #25D366; color: #ffffff; font-weight: bold; }
-        .story-ring { border: 3px solid #25D366; padding: 2px; }
+        .tab-active { border-bottom: 3px solid var(--theme-accent); color: #ffffff; font-weight: bold; }
+        .story-ring { border: 3px solid var(--theme-accent); padding: 2px; }
         .ht-pulse { animation: pulse-red 1.2s infinite; }
         @keyframes pulse-red {
             0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
@@ -27,57 +34,60 @@
 <body class="h-screen w-screen flex flex-col">
 
     <!-- 1. LAYAR LOGIN & PENDAFTARAN -->
-    <div id="auth-screen" class="fixed inset-0 bg-[#075E54] z-50 flex flex-col items-center justify-center p-5">
+    <div id="auth-screen" class="fixed inset-0 bg-primary z-50 flex flex-col items-center justify-center p-5">
         <div class="bg-white text-gray-800 p-6 rounded-2xl shadow-2xl w-full max-w-sm">
             <div class="text-center mb-5">
-                <i class="fa-solid fa-comments text-5xl text-[#075E54] mb-2"></i>
-                <h1 class="text-2xl font-bold text-[#075E54]">freekiteewwww</h1>
-                <p class="text-xs text-gray-500">Chat, Story & Telepon Pribadi</p>
+                <img id="auth-logo-img" src="" class="w-16 h-16 mx-auto mb-2 rounded-full object-cover hidden">
+                <i id="auth-logo-icon" class="fa-solid fa-comments text-5xl text-primary mb-2"></i>
+                <h1 id="auth-app-name" class="text-2xl font-bold text-primary">freekiteewwww</h1>
+                <p id="auth-app-slogan" class="text-xs text-gray-500">Chat, Story & Telepon Pribadi</p>
             </div>
 
             <!-- Form Login -->
             <div id="login-form">
-                <input type="text" id="login-id" placeholder="No. HP / ID Pengguna (cth: 0812...)" 
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none focus:border-[#075E54]">
+                <input type="text" id="login-id" placeholder="No. HP / ID Pengguna" 
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none">
                 <input type="password" id="login-pass" placeholder="Password" 
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-4 text-sm focus:outline-none focus:border-[#075E54]">
-                <button onclick="handleLogin()" class="w-full bg-[#25D366] hover:bg-[#1ebd5a] text-white font-bold py-2.5 rounded-lg text-sm transition mb-3">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-4 text-sm focus:outline-none">
+                <button onclick="handleLogin()" class="w-full bg-accent text-white font-bold py-2.5 rounded-lg text-sm transition mb-3 shadow">
                     Masuk
                 </button>
                 <p class="text-center text-xs text-gray-600">
-                    Belum punya akun? <button onclick="toggleAuthMode('register')" class="text-[#075E54] font-bold underline">Daftar Baru</button>
+                    Belum punya akun? <button onclick="toggleAuthMode('register')" class="text-primary font-bold underline">Daftar Baru</button>
                 </p>
             </div>
 
             <!-- Form Daftar -->
             <div id="register-form" class="hidden">
                 <input type="text" id="reg-name" placeholder="Nama Lengkap / Panggilan" 
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none focus:border-[#075E54]">
-                <input type="text" id="reg-id" placeholder="No. HP / ID Unik (untuk login & telepon)" 
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none focus:border-[#075E54]">
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none">
+                <input type="text" id="reg-id" placeholder="No. HP / ID Unik (huruf/angka)" 
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3 text-sm focus:outline-none">
                 <input type="password" id="reg-pass" placeholder="Buat Password" 
-                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-4 text-sm focus:outline-none focus:border-[#075E54]">
-                <button onclick="handleRegister()" class="w-full bg-[#075E54] hover:bg-[#054c44] text-white font-bold py-2.5 rounded-lg text-sm transition mb-3">
-                    Daftar (Menunggu Persetujuan Admin)
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-4 text-sm focus:outline-none">
+                <button id="btn-register" onclick="handleRegister()" class="w-full bg-primary text-white font-bold py-2.5 rounded-lg text-sm transition mb-3 shadow">
+                    Daftar (Tunggu Persetujuan Admin)
                 </button>
                 <p class="text-center text-xs text-gray-600">
-                    Sudah punya akun? <button onclick="toggleAuthMode('login')" class="text-[#075E54] font-bold underline">Kembali ke Login</button>
+                    Sudah punya akun? <button onclick="toggleAuthMode('login')" class="text-primary font-bold underline">Kembali ke Login</button>
                 </p>
             </div>
 
-            <div id="auth-msg" class="mt-3 text-center text-xs font-semibold text-red-600 hidden"></div>
+            <div id="auth-msg" class="mt-3 p-2 rounded text-center text-xs font-semibold hidden"></div>
+            <p id="conn-status" class="mt-3 text-center text-[10px] text-gray-400">Memeriksa koneksi database...</p>
         </div>
     </div>
 
     <!-- 2. HEADER UTAMA -->
-    <header id="main-header" class="wa-header shadow-md z-10 hidden">
+    <header id="main-header" class="bg-primary text-white shadow-md z-10 hidden">
         <div class="px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-2">
-                <h1 class="font-bold text-lg tracking-wide">freekiteewwww</h1>
+                <img id="header-logo-img" src="" class="w-7 h-7 rounded-full object-cover hidden">
+                <h1 id="header-app-name" class="font-bold text-lg tracking-wide">freekiteewwww</h1>
             </div>
-            <div class="flex items-center space-x-4 text-sm">
-                <span id="current-user-badge" class="text-green-200 text-xs"></span>
-                <button onclick="installPWA()" id="install-btn" class="hidden bg-white text-[#075E54] text-xs font-bold px-2 py-1 rounded">
+            <div class="flex items-center space-x-3 text-sm">
+                <span id="current-user-badge" class="text-white/80 text-xs"></span>
+                <button onclick="installPWA()" id="install-btn" class="hidden bg-white text-primary text-xs font-bold px-2 py-1 rounded">
                     Install
                 </button>
                 <button onclick="logout()" title="Keluar" class="hover:text-red-300">
@@ -86,7 +96,7 @@
             </div>
         </div>
         <!-- Navigasi Tab -->
-        <nav class="flex text-xs text-green-200 uppercase tracking-wider">
+        <nav class="flex text-xs text-white/70 uppercase tracking-wider">
             <button onclick="switchTab('chats')" id="tab-chats" class="flex-1 py-2.5 text-center tab-active">Chat</button>
             <button onclick="switchTab('stories')" id="tab-stories" class="flex-1 py-2.5 text-center">Story</button>
             <button onclick="switchTab('calls')" id="tab-calls" class="flex-1 py-2.5 text-center">Telepon</button>
@@ -94,10 +104,13 @@
         </nav>
     </header>
 
+    <!-- BANNER PENGUMUMAN ADMIN -->
+    <div id="global-announcement" class="hidden bg-yellow-100 border-b border-yellow-300 text-yellow-800 text-xs px-4 py-2 text-center font-medium"></div>
+
     <!-- 3. KONTEN UTAMA -->
     <main id="main-content" class="flex-1 overflow-y-auto bg-white hidden">
         
-        <!-- TAB CHAT (DAFTAR KONTAK) -->
+        <!-- TAB CHAT -->
         <div id="view-chats" class="divide-y divide-gray-100">
             <p class="p-4 text-xs text-gray-400 text-center">Memuat daftar kontak...</p>
         </div>
@@ -107,7 +120,7 @@
             <div class="bg-[#f0f2f5] p-3 rounded-xl flex items-center space-x-2">
                 <input type="text" id="story-input" placeholder="Bagikan cerita / status hari ini..." 
                        class="flex-1 bg-white rounded-full px-4 py-2 text-sm focus:outline-none">
-                <button onclick="postStory()" class="bg-[#075E54] text-white w-9 h-9 rounded-full flex items-center justify-center">
+                <button onclick="postStory()" class="bg-primary text-white w-9 h-9 rounded-full flex items-center justify-center">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
             </div>
@@ -116,44 +129,82 @@
 
         <!-- TAB TELEPON -->
         <div id="view-calls" class="hidden p-4 space-y-3">
-            <p class="text-xs text-gray-500 mb-2">Pilih kontak untuk melakukan panggilan suara langsung / HT:</p>
+            <p class="text-xs text-gray-500 mb-2">Pilih kontak untuk panggilan suara langsung / HT:</p>
             <div id="calls-contact-list" class="divide-y divide-gray-100"></div>
         </div>
 
-        <!-- TAB ADMIN (PERSETUJUAN PENDAFTAR) -->
-        <div id="view-admin" class="hidden p-4 space-y-4">
-            <h3 class="font-bold text-sm text-[#075E54] border-b pb-2">Permintaan Pendaftaran Baru</h3>
-            <div id="admin-pending-list" class="space-y-2"></div>
-            <h3 class="font-bold text-sm text-gray-700 border-b pb-2 pt-4">Pengguna Aktif</h3>
-            <div id="admin-active-list" class="space-y-2"></div>
-        </div>
+        <!-- TAB ADMIN (EDITOR LENGKAP + KELOLA PENGGUNA) -->
+        <div id="view-admin" class="hidden p-4 space-y-6 pb-10">
+            
+            <!-- EDITOR TAMPILAN & LOGO -->
+            <section class="bg-gray-50 border rounded-xl p-4 space-y-3 shadow-sm">
+                <h3 class="font-bold text-sm text-primary flex items-center"><i class="fa-solid fa-palette mr-2"></i> Editor Tampilan & Logo</h3>
+                
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Nama Aplikasi</label>
+                    <input type="text" id="edit-app-name" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Slogan Halaman Login</label>
+                    <input type="text" id="edit-app-slogan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">URL Logo (kosongkan untuk ikon default)</label>
+                    <input type="text" id="edit-logo-url" placeholder="https://contoh.com/logo.png" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Warna Utama</label>
+                        <input type="color" id="edit-color-primary" class="w-full h-9 rounded border cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">Warna Tombol/Aksen</label>
+                        <input type="color" id="edit-color-accent" class="w-full h-9 rounded border cursor-pointer">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Teks Pengumuman (Banner Atas)</label>
+                    <input type="text" id="edit-announcement" placeholder="Kosongkan untuk menyembunyikan" class="w-full border rounded-lg px-3 py-2 text-sm bg-white">
+                </div>
+                <button onclick="saveAppSettings()" class="w-full bg-primary text-white font-bold py-2.5 rounded-lg text-sm shadow">
+                    Simpan & Terapkan ke Semua HP
+                </button>
+            </section>
 
+            <!-- PERSETUJUAN PENDAFTAR -->
+            <section class="space-y-2">
+                <h3 class="font-bold text-sm text-primary border-b pb-2"><i class="fa-solid fa-user-clock mr-2"></i> Permintaan Pendaftaran Baru</h3>
+                <div id="admin-pending-list" class="space-y-2"></div>
+            </section>
+
+            <!-- PENGGUNA AKTIF -->
+            <section class="space-y-2">
+                <h3 class="font-bold text-sm text-gray-700 border-b pb-2"><i class="fa-solid fa-users mr-2"></i> Pengguna Aktif</h3>
+                <div id="admin-active-list" class="space-y-2"></div>
+            </section>
+
+        </div>
     </main>
 
     <!-- 4. RUANG CHAT PERSONAL 1-ON-1 -->
     <div id="chat-room" class="fixed inset-0 bg-white z-30 flex flex-col hidden">
-        <header class="wa-header px-3 py-2.5 flex items-center justify-between shadow-md">
+        <header class="bg-primary text-white px-3 py-2.5 flex items-center justify-between shadow-md">
             <div class="flex items-center space-x-3">
                 <button onclick="closeChat()" class="text-white text-lg px-1"><i class="fa-solid fa-arrow-left"></i></button>
-                <div class="w-9 h-9 rounded-full bg-green-200 text-[#075E54] font-bold flex items-center justify-center text-sm" id="chat-peer-avatar">?</div>
+                <div class="w-9 h-9 rounded-full bg-white/20 text-white font-bold flex items-center justify-center text-sm" id="chat-peer-avatar">?</div>
                 <div>
                     <h2 id="chat-peer-name" class="font-bold text-sm leading-tight">Nama Teman</h2>
-                    <p id="chat-peer-id" class="text-[10px] text-green-200">Online</p>
+                    <p id="chat-peer-id" class="text-[10px] text-white/80">Online</p>
                 </div>
             </div>
             <div class="flex items-center space-x-4 text-lg pr-2">
-                <button onclick="startCallNotification()" title="Panggilan Telepon" class="hover:text-green-300">
-                    <i class="fa-solid fa-phone"></i>
-                </button>
-                <button onclick="toggleHTPanel()" title="Voice Note / HT" class="hover:text-green-300">
-                    <i class="fa-solid fa-walkie-talkie"></i>
-                </button>
+                <button onclick="startCallNotification()" title="Panggilan Telepon"><i class="fa-solid fa-phone"></i></button>
+                <button onclick="toggleHTPanel()" title="Voice Note / HT"><i class="fa-solid fa-walkie-talkie"></i></button>
             </div>
         </header>
 
         <div id="chat-messages" class="flex-1 wa-bg overflow-y-auto p-3 space-y-2.5"></div>
 
-        <!-- Panel HT / Rekam Suara -->
         <div id="ht-panel" class="hidden bg-[#111b21] text-white p-4 flex flex-col items-center space-y-2">
             <p id="ht-status-text" class="text-xs text-green-400">Tahan tombol untuk kirim suara HT</p>
             <button id="ptt-btn" onmousedown="startTalking()" onmouseup="stopTalking()" 
@@ -166,7 +217,7 @@
         <footer class="bg-[#f0f2f5] px-2 py-2 flex items-center space-x-2">
             <input type="text" id="msg-input" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter') sendChatMessage()"
                    class="flex-1 bg-white rounded-full px-4 py-2 text-sm focus:outline-none shadow-sm">
-            <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full bg-[#075E54] text-white flex items-center justify-center shadow">
+            <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center shadow">
                 <i class="fa-solid fa-paper-plane text-sm"></i>
             </button>
         </footer>
@@ -174,18 +225,14 @@
 
     <!-- 5. NOTIFIKASI PANGGILAN MASUK -->
     <div id="incoming-call-modal" class="fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center text-white hidden">
-        <div class="w-24 h-24 rounded-full bg-[#25D366] flex items-center justify-center mb-4 ht-pulse">
+        <div class="w-24 h-24 rounded-full bg-accent flex items-center justify-center mb-4 ht-pulse">
             <i class="fa-solid fa-phone-volume text-4xl"></i>
         </div>
         <h2 id="caller-name" class="text-xl font-bold mb-1">Panggilan Masuk...</h2>
         <p class="text-sm text-gray-300 mb-8">Ingin berbicara dengan Anda</p>
         <div class="flex space-x-8">
-            <button onclick="rejectCall()" class="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center text-2xl">
-                <i class="fa-solid fa-phone-slash"></i>
-            </button>
-            <button onclick="acceptCall()" class="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center text-2xl">
-                <i class="fa-solid fa-phone"></i>
-            </button>
+            <button onclick="rejectCall()" class="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-phone-slash"></i></button>
+            <button onclick="acceptCall()" class="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-phone"></i></button>
         </div>
     </div>
 
@@ -208,94 +255,193 @@
         };
         // ============================================================
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+        const isFirebaseConfigured = !firebaseConfig.apiKey.includes("GANTI_DENGAN");
+        let db = null;
+        if (isFirebaseConfigured) {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+            document.getElementById('conn-status').innerText = "🟢 Terhubung ke Server Online (Firebase)";
+        } else {
+            document.getElementById('conn-status').innerText = "🟠 Mode Lokal (Isi firebaseConfig agar online antar HP)";
+        }
 
-        // Akun Admin Default (Ganti password jika diperlukan)
+        // Akun Admin Default
         const ADMIN_ID = "admin";
         const ADMIN_PASS = "admin123";
 
         let currentUser = null;
         let activePeer = null;
         let activeChatRef = null;
-        let mediaRecorder;
-        let audioChunks = [];
-        let deferredPrompt;
-        let currentIncomingCallId = null;
+        let mediaRecorder, audioChunks = [], deferredPrompt, currentIncomingCallId = null;
+
+        // Default Pengaturan Tampilan
+        const defaultSettings = {
+            appName: "freekiteewwww",
+            slogan: "Chat, Story & Telepon Pribadi",
+            logoUrl: "",
+            primaryColor: "#075E54",
+            accentColor: "#25D366",
+            announcement: ""
+        };
+
+        // Terapkan Pengaturan Tampilan (Real-time dari Firebase / Lokal)
+        function applySettings(s) {
+            const cfg = { ...defaultSettings, ...s };
+            document.getElementById('page-title').innerText = cfg.appName;
+            document.getElementById('auth-app-name').innerText = cfg.appName;
+            document.getElementById('header-app-name').innerText = cfg.appName;
+            document.getElementById('auth-app-slogan').innerText = cfg.slogan;
+            document.getElementById('meta-theme').setAttribute('content', cfg.primaryColor);
+            document.documentElement.style.setProperty('--theme-primary', cfg.primaryColor);
+            document.documentElement.style.setProperty('--theme-accent', cfg.accentColor);
+
+            // Logo
+            if (cfg.logoUrl) {
+                document.getElementById('auth-logo-img').src = cfg.logoUrl;
+                document.getElementById('auth-logo-img').classList.remove('hidden');
+                document.getElementById('auth-logo-icon').classList.add('hidden');
+                document.getElementById('header-logo-img').src = cfg.logoUrl;
+                document.getElementById('header-logo-img').classList.remove('hidden');
+            } else {
+                document.getElementById('auth-logo-img').classList.add('hidden');
+                document.getElementById('auth-logo-icon').classList.remove('hidden');
+                document.getElementById('header-logo-img').classList.add('hidden');
+            }
+
+            // Banner Pengumuman
+            const ann = document.getElementById('global-announcement');
+            if (cfg.announcement) {
+                ann.innerText = cfg.announcement;
+                ann.classList.remove('hidden');
+            } else {
+                ann.classList.add('hidden');
+            }
+
+            // Isi Form Editor Admin
+            document.getElementById('edit-app-name').value = cfg.appName;
+            document.getElementById('edit-app-slogan').value = cfg.slogan;
+            document.getElementById('edit-logo-url').value = cfg.logoUrl;
+            document.getElementById('edit-color-primary').value = cfg.primaryColor;
+            document.getElementById('edit-color-accent').value = cfg.accentColor;
+            document.getElementById('edit-announcement').value = cfg.announcement;
+        }
+
+        if (db) {
+            db.ref('settings').on('value', snap => applySettings(snap.val() || defaultSettings));
+        } else {
+            applySettings(JSON.parse(localStorage.getItem('fk_settings') || '{}'));
+        }
+
+        function saveAppSettings() {
+            const data = {
+                appName: document.getElementById('edit-app-name').value.trim() || "freekiteewwww",
+                slogan: document.getElementById('edit-app-slogan').value.trim(),
+                logoUrl: document.getElementById('edit-logo-url').value.trim(),
+                primaryColor: document.getElementById('edit-color-primary').value,
+                accentColor: document.getElementById('edit-color-accent').value,
+                announcement: document.getElementById('edit-announcement').value.trim()
+            };
+            if (db) {
+                db.ref('settings').set(data).then(() => alert("Pengaturan berhasil disimpan & diterapkan ke semua HP!"));
+            } else {
+                localStorage.setItem('fk_settings', JSON.stringify(data));
+                applySettings(data);
+                alert("Disimpan secara lokal!");
+            }
+        }
 
         // PWA Install
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(() => {});
-        }
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
         window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
+            e.preventDefault(); deferredPrompt = e;
             document.getElementById('install-btn').classList.remove('hidden');
         });
-        function installPWA() {
-            if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-        }
+        function installPWA() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; } }
 
-        // Toggle Login / Register
         function toggleAuthMode(mode) {
             document.getElementById('auth-msg').classList.add('hidden');
-            if (mode === 'register') {
-                document.getElementById('login-form').classList.add('hidden');
-                document.getElementById('register-form').classList.remove('hidden');
-            } else {
-                document.getElementById('register-form').classList.add('hidden');
-                document.getElementById('login-form').classList.remove('hidden');
-            }
+            document.getElementById('login-form').classList.toggle('hidden', mode === 'register');
+            document.getElementById('register-form').classList.toggle('hidden', mode === 'login');
         }
 
         function showAuthMsg(text, isError = true) {
             const el = document.getElementById('auth-msg');
             el.innerText = text;
-            el.className = `mt-3 text-center text-xs font-semibold ${isError ? 'text-red-600' : 'text-green-600'}`;
+            el.className = `mt-3 p-2 rounded text-center text-xs font-semibold ${isError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-700'}`;
             el.classList.remove('hidden');
         }
 
-        // Daftar Pengguna Baru (Status Pending)
+        // Pendaftaran (Sudah Diperbaiki + Error Handling + Fallback Lokal)
         function handleRegister() {
             const name = document.getElementById('reg-name').value.trim();
             const id = document.getElementById('reg-id').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
             const pass = document.getElementById('reg-pass').value.trim();
 
-            if (!name || !id || !pass) return showAuthMsg("Lengkapi semua kolom!");
-            if (id === ADMIN_ID) return showAuthMsg("ID ini tidak dapat digunakan!");
+            if (!name || !id || !pass) return showAuthMsg("Harap isi Nama, ID/No. HP, dan Password!");
+            if (id === ADMIN_ID) return showAuthMsg("ID 'admin' tidak dapat didaftarkan.");
 
-            db.ref('users/' + id).once('value').then(snap => {
-                if (snap.exists()) return showAuthMsg("ID / No. HP sudah terdaftar!");
-                db.ref('users/' + id).set({
-                    name: name,
-                    id: id,
-                    pass: pass,
-                    status: 'pending',
-                    createdAt: Date.now()
-                }).then(() => {
-                    showAuthMsg("Pendaftaran berhasil! Tunggu persetujuan Admin untuk login.", false);
-                });
-            });
+            const btn = document.getElementById('btn-register');
+            btn.disabled = true; btn.innerText = "Memproses...";
+
+            const userData = { name, id, pass, status: 'pending', createdAt: Date.now() };
+
+            if (db) {
+                db.ref('users/' + id).once('value')
+                    .then(snap => {
+                        if (snap.exists()) {
+                            showAuthMsg("ID / No. HP sudah terdaftar!");
+                            btn.disabled = false; btn.innerText = "Daftar (Tunggu Persetujuan Admin)";
+                            return;
+                        }
+                        return db.ref('users/' + id).set(userData).then(() => {
+                            showAuthMsg("Berhasil daftar! Tunggu persetujuan Admin untuk login.", false);
+                            btn.disabled = false; btn.innerText = "Daftar (Tunggu Persetujuan Admin)";
+                        });
+                    })
+                    .catch(err => {
+                        showAuthMsg("Gagal terhubung ke Firebase: " + err.message);
+                        btn.disabled = false; btn.innerText = "Daftar (Tunggu Persetujuan Admin)";
+                    });
+            } else {
+                const users = JSON.parse(localStorage.getItem('fk_users') || '{}');
+                if (users[id]) {
+                    showAuthMsg("ID sudah terdaftar di perangkat ini!");
+                } else {
+                    users[id] = userData;
+                    localStorage.setItem('fk_users', JSON.stringify(users));
+                    showAuthMsg("Berhasil daftar (Mode Lokal)! Login sebagai admin untuk menyetujui.", false);
+                }
+                btn.disabled = false; btn.innerText = "Daftar (Tunggu Persetujuan Admin)";
+            }
         }
 
-        // Login
         function handleLogin() {
             const id = document.getElementById('login-id').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
             const pass = document.getElementById('login-pass').value.trim();
             if (!id || !pass) return showAuthMsg("Masukkan ID dan Password!");
 
             if (id === ADMIN_ID && pass === ADMIN_PASS) {
-                startSession({ id: ADMIN_ID, name: 'Administrator', role: 'admin' });
-                return;
+                return startSession({ id: ADMIN_ID, name: 'Administrator', role: 'admin' });
             }
 
-            db.ref('users/' + id).once('value').then(snap => {
-                if (!snap.exists()) return showAuthMsg("Akun tidak ditemukan! Silakan daftar.");
-                const user = snap.val();
-                if (user.pass !== pass) return showAuthMsg("Password salah!");
-                if (user.status !== 'approved') return showAuthMsg("Akun belum disetujui Admin. Harap tunggu.");
-                startSession({ id: user.id, name: user.name, role: 'user' });
-            });
+            if (db) {
+                db.ref('users/' + id).once('value')
+                    .then(snap => {
+                        if (!snap.exists()) return showAuthMsg("Akun tidak ditemukan! Silakan daftar.");
+                        const u = snap.val();
+                        if (u.pass !== pass) return showAuthMsg("Password salah!");
+                        if (u.status !== 'approved') return showAuthMsg("Akun belum disetujui Admin.");
+                        startSession({ id: u.id, name: u.name, role: 'user' });
+                    })
+                    .catch(err => showAuthMsg("Error koneksi: " + err.message));
+            } else {
+                const users = JSON.parse(localStorage.getItem('fk_users') || '{}');
+                const u = users[id];
+                if (!u) return showAuthMsg("Akun tidak ditemukan!");
+                if (u.pass !== pass) return showAuthMsg("Password salah!");
+                if (u.status !== 'approved') return showAuthMsg("Akun belum disetujui Admin.");
+                startSession({ id: u.id, name: u.name, role: 'user' });
+            }
         }
 
         function startSession(user) {
@@ -304,22 +450,17 @@
             document.getElementById('main-header').classList.remove('hidden');
             document.getElementById('main-content').classList.remove('hidden');
             document.getElementById('current-user-badge').innerText = user.name;
-
             if (user.role === 'admin') {
                 document.getElementById('tab-admin').classList.remove('hidden');
                 loadAdminPanel();
             }
-
             loadContacts();
             loadStories();
             listenIncomingCalls();
         }
 
-        function logout() {
-            location.reload();
-        }
+        function logout() { location.reload(); }
 
-        // Navigasi Tab
         function switchTab(tab) {
             ['chats', 'stories', 'calls', 'admin'].forEach(t => {
                 document.getElementById('view-' + t).classList.add('hidden');
@@ -329,23 +470,16 @@
             document.getElementById('tab-' + tab).classList.add('tab-active');
         }
 
-        // Admin Panel
         function loadAdminPanel() {
-            db.ref('users').on('value', snap => {
+            const render = (allUsers) => {
                 const pendingEl = document.getElementById('admin-pending-list');
                 const activeEl = document.getElementById('admin-active-list');
-                pendingEl.innerHTML = '';
-                activeEl.innerHTML = '';
-
-                snap.forEach(child => {
-                    const u = child.val();
+                pendingEl.innerHTML = ''; activeEl.innerHTML = '';
+                Object.values(allUsers || {}).forEach(u => {
                     if (u.status === 'pending') {
                         pendingEl.innerHTML += `
                             <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-lg flex items-center justify-between">
-                                <div>
-                                    <p class="font-bold text-sm text-gray-800">${u.name}</p>
-                                    <p class="text-xs text-gray-500">ID: ${u.id}</p>
-                                </div>
+                                <div><p class="font-bold text-sm">${u.name}</p><p class="text-xs text-gray-500">ID: ${u.id}</p></div>
                                 <div class="space-x-1">
                                     <button onclick="approveUser('${u.id}')" class="bg-green-600 text-white text-xs px-3 py-1 rounded">Setujui</button>
                                     <button onclick="deleteUser('${u.id}')" class="bg-red-600 text-white text-xs px-3 py-1 rounded">Hapus</button>
@@ -354,110 +488,80 @@
                     } else if (u.status === 'approved') {
                         activeEl.innerHTML += `
                             <div class="bg-gray-50 border p-3 rounded-lg flex items-center justify-between">
-                                <div>
-                                    <p class="font-bold text-sm text-gray-800">${u.name}</p>
-                                    <p class="text-xs text-gray-500">ID: ${u.id}</p>
-                                </div>
+                                <div><p class="font-bold text-sm">${u.name}</p><p class="text-xs text-gray-500">ID: ${u.id}</p></div>
                                 <button onclick="deleteUser('${u.id}')" class="text-red-500 text-xs font-bold">Hapus</button>
                             </div>`;
                     }
                 });
-
                 if (!pendingEl.innerHTML) pendingEl.innerHTML = '<p class="text-xs text-gray-400">Tidak ada pendaftar baru.</p>';
-            });
+            };
+            if (db) db.ref('users').on('value', s => render(s.val()));
+            else render(JSON.parse(localStorage.getItem('fk_users') || '{}'));
         }
 
-        function approveUser(id) { db.ref('users/' + id).update({ status: 'approved' }); }
-        function deleteUser(id) { if(confirm('Hapus pengguna ini?')) db.ref('users/' + id).remove(); }
+        function approveUser(id) {
+            if (db) db.ref('users/' + id).update({ status: 'approved' });
+            else {
+                const u = JSON.parse(localStorage.getItem('fk_users') || '{}');
+                if (u[id]) u[id].status = 'approved';
+                localStorage.setItem('fk_users', JSON.stringify(u));
+                loadAdminPanel(); loadContacts();
+            }
+        }
+        function deleteUser(id) {
+            if (!confirm('Hapus pengguna ini?')) return;
+            if (db) db.ref('users/' + id).remove();
+            else {
+                const u = JSON.parse(localStorage.getItem('fk_users') || '{}');
+                delete u[id];
+                localStorage.setItem('fk_users', JSON.stringify(u));
+                loadAdminPanel(); loadContacts();
+            }
+        }
 
-        // Daftar Kontak Chat & Telepon
         function loadContacts() {
-            db.ref('users').on('value', snap => {
+            const render = (allUsers) => {
                 const chatList = document.getElementById('view-chats');
                 const callList = document.getElementById('calls-contact-list');
-                chatList.innerHTML = '';
-                callList.innerHTML = '';
-
-                // Tambahkan Admin ke daftar kontak jika bukan admin
+                chatList.innerHTML = ''; callList.innerHTML = '';
                 const users = [];
-                if (currentUser.id !== ADMIN_ID) {
-                    users.push({ id: ADMIN_ID, name: 'Administrator', status: 'approved' });
-                }
-
-                snap.forEach(child => {
-                    const u = child.val();
+                if (currentUser.id !== ADMIN_ID) users.push({ id: ADMIN_ID, name: 'Administrator' });
+                Object.values(allUsers || {}).forEach(u => {
                     if (u.status === 'approved' && u.id !== currentUser.id) users.push(u);
                 });
-
-                if (users.length === 0) {
-                    chatList.innerHTML = '<p class="p-6 text-center text-xs text-gray-400">Belum ada kontak lain yang disetujui.</p>';
-                    return;
-                }
-
+                if (!users.length) return chatList.innerHTML = '<p class="p-6 text-center text-xs text-gray-400">Belum ada kontak aktif.</p>';
                 users.forEach(u => {
                     const initial = u.name.charAt(0).toUpperCase();
-                    chatList.innerHTML += `
-                        <div onclick="openChat('${u.id}', '${u.name}')" class="flex items-center p-3.5 hover:bg-gray-50 cursor-pointer">
-                            <div class="w-11 h-11 rounded-full bg-[#075E54] text-white font-bold flex items-center justify-center mr-3">${initial}</div>
-                            <div class="flex-1">
-                                <h3 class="font-bold text-sm text-gray-800">${u.name}</h3>
-                                <p class="text-xs text-gray-500">Ketuk untuk mengobrol</p>
-                            </div>
-                        </div>`;
-                    callList.innerHTML += `
-                        <div class="flex items-center justify-between p-3">
-                            <div class="flex items-center">
-                                <div class="w-10 h-10 rounded-full bg-green-100 text-[#075E54] font-bold flex items-center justify-center mr-3">${initial}</div>
-                                <div>
-                                    <h3 class="font-bold text-sm text-gray-800">${u.name}</h3>
-                                    <p class="text-xs text-gray-500">ID: ${u.id}</p>
-                                </div>
-                            </div>
-                            <button onclick="openChat('${u.id}', '${u.name}'); startCallNotification();" class="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center">
-                                <i class="fa-solid fa-phone text-sm"></i>
-                            </button>
-                        </div>`;
+                    chatList.innerHTML += `<div onclick="openChat('${u.id}', '${u.name}')" class="flex items-center p-3.5 hover:bg-gray-50 cursor-pointer"><div class="w-11 h-11 rounded-full bg-primary text-white font-bold flex items-center justify-center mr-3">${initial}</div><div><h3 class="font-bold text-sm">${u.name}</h3><p class="text-xs text-gray-500">Ketuk untuk mengobrol</p></div></div>`;
+                    callList.innerHTML += `<div class="flex items-center justify-between p-3"><div class="flex items-center"><div class="w-10 h-10 rounded-full bg-gray-200 text-primary font-bold flex items-center justify-center mr-3">${initial}</div><div><h3 class="font-bold text-sm">${u.name}</h3><p class="text-xs text-gray-500">ID: ${u.id}</p></div></div><button onclick="openChat('${u.id}', '${u.name}'); startCallNotification();" class="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center"><i class="fa-solid fa-phone text-sm"></i></button></div>`;
                 });
-            });
+            };
+            if (db) db.ref('users').on('value', s => render(s.val()));
+            else render(JSON.parse(localStorage.getItem('fk_users') || '{}'));
         }
 
-        // Story / Status
         function postStory() {
             const text = document.getElementById('story-input').value.trim();
-            if (!text) return;
+            if (!text || !db) return;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            db.ref('stories').push({
-                sender: currentUser.name,
-                text: text,
-                time: time,
-                timestamp: Date.now()
-            });
+            db.ref('stories').push({ sender: currentUser.name, text, time, timestamp: Date.now() });
             document.getElementById('story-input').value = '';
         }
 
         function loadStories() {
+            if (!db) return;
             db.ref('stories').limitToLast(20).on('value', snap => {
                 const list = document.getElementById('stories-list');
                 const items = [];
                 snap.forEach(c => items.unshift(c.val()));
-                list.innerHTML = items.length ? '' : '<p class="text-xs text-center text-gray-400">Belum ada story hari ini.</p>';
+                list.innerHTML = items.length ? '' : '<p class="text-xs text-center text-gray-400">Belum ada story.</p>';
                 items.forEach(s => {
-                    list.innerHTML += `
-                        <div class="border rounded-xl p-3 flex items-start space-x-3 bg-white shadow-sm">
-                            <div class="w-10 h-10 rounded-full bg-[#075E54] text-white font-bold flex items-center justify-center story-ring shrink-0">${s.sender.charAt(0).toUpperCase()}</div>
-                            <div>
-                                <p class="font-bold text-xs text-gray-800">${s.sender} <span class="font-normal text-gray-400 ml-1">${s.time}</span></p>
-                                <p class="text-sm text-gray-700 mt-0.5">${s.text}</p>
-                            </div>
-                        </div>`;
+                    list.innerHTML += `<div class="border rounded-xl p-3 flex items-start space-x-3 bg-white shadow-sm"><div class="w-10 h-10 rounded-full bg-primary text-white font-bold flex items-center justify-center story-ring shrink-0">${s.sender.charAt(0).toUpperCase()}</div><div><p class="font-bold text-xs">${s.sender} <span class="font-normal text-gray-400 ml-1">${s.time}</span></p><p class="text-sm text-gray-700 mt-0.5">${s.text}</p></div></div>`;
                 });
             });
         }
 
-        // Chat 1-on-1 Real-Time
-        function getChatId(id1, id2) {
-            return [id1, id2].sort().join('_');
-        }
+        function getChatId(id1, id2) { return [id1, id2].sort().join('_'); }
 
         function openChat(peerId, peerName) {
             activePeer = { id: peerId, name: peerName };
@@ -465,66 +569,44 @@
             document.getElementById('chat-peer-avatar').innerText = peerName.charAt(0).toUpperCase();
             document.getElementById('chat-peer-id').innerText = `ID: ${peerId}`;
             document.getElementById('chat-room').classList.remove('hidden');
-
             const box = document.getElementById('chat-messages');
             box.innerHTML = '';
-
+            if (!db) return;
             if (activeChatRef) activeChatRef.off();
             activeChatRef = db.ref('private_chats/' + getChatId(currentUser.id, peerId));
             activeChatRef.limitToLast(50).on('child_added', snap => {
                 const m = snap.val();
                 const isMine = m.senderId === currentUser.id;
-                const isAudio = m.type === 'audio';
-                const wrapper = document.createElement('div');
-                wrapper.className = `flex ${isMine ? 'justify-end' : 'justify-start'}`;
-                const body = isAudio 
-                    ? `<audio controls src="${m.content}" class="h-8 w-44"></audio>` 
-                    : `<p class="text-sm text-gray-800 break-words">${m.content}</p>`;
-                wrapper.innerHTML = `
-                    <div class="${isMine ? 'msg-sent' : 'msg-recv'} px-3 py-2 max-w-[80%] shadow-sm">
-                        ${body}
-                        <p class="text-[9px] text-gray-500 text-right mt-1">${m.time} ${isMine ? '✓✓' : ''}</p>
-                    </div>`;
-                box.appendChild(wrapper);
+                const body = m.type === 'audio' ? `<audio controls src="${m.content}" class="h-8 w-44"></audio>` : `<p class="text-sm text-gray-800 break-words">${m.content}</p>`;
+                box.innerHTML += `<div class="flex ${isMine ? 'justify-end' : 'justify-start'}"><div class="${isMine ? 'msg-sent' : 'msg-recv'} px-3 py-2 max-w-[80%] shadow-sm">${body}<p class="text-[9px] text-gray-500 text-right mt-1">${m.time} ${isMine ? '✓✓' : ''}</p></div></div>`;
                 box.scrollTop = box.scrollHeight;
             });
         }
 
-        function closeChat() {
-            document.getElementById('chat-room').classList.add('hidden');
-            if (activeChatRef) activeChatRef.off();
-        }
+        function closeChat() { document.getElementById('chat-room').classList.add('hidden'); if (activeChatRef) activeChatRef.off(); }
 
         function sendChatMessage() {
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
             if (!text || !activeChatRef) return;
             const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            activeChatRef.push({
-                senderId: currentUser.id,
-                content: text,
-                type: 'text',
-                time: time,
-                timestamp: Date.now()
-            });
+            activeChatRef.push({ senderId: currentUser.id, content: text, type: 'text', time, timestamp: Date.now() });
             input.value = '';
         }
 
-        // HT / Voice Note
         function toggleHTPanel() { document.getElementById('ht-panel').classList.toggle('hidden'); }
         async function startTalking(e) {
             if (e) e.preventDefault();
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream); audioChunks = [];
                 mediaRecorder.ondataavailable = ev => audioChunks.push(ev.data);
                 mediaRecorder.onstop = () => {
                     const reader = new FileReader();
                     reader.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' }));
                     reader.onloadend = () => {
                         const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        activeChatRef.push({ senderId: currentUser.id, content: reader.result, type: 'audio', time: time });
+                        if (activeChatRef) activeChatRef.push({ senderId: currentUser.id, content: reader.result, type: 'audio', time });
                     };
                     stream.getTracks().forEach(t => t.stop());
                 };
@@ -542,19 +624,13 @@
             }
         }
 
-        // Sistem Panggilan Telepon (Sinyal Notifikasi Real-time)
         function startCallNotification() {
-            if (!activePeer) return;
-            db.ref('calls/' + activePeer.id).set({
-                fromId: currentUser.id,
-                fromName: currentUser.name,
-                status: 'ringing',
-                timestamp: Date.now()
-            });
-            alert(`Memanggil ${activePeer.name}... Anda juga bisa langsung kirim suara instan lewat tombol HT.`);
+            if (!activePeer || !db) return;
+            db.ref('calls/' + activePeer.id).set({ fromId: currentUser.id, fromName: currentUser.name, status: 'ringing', timestamp: Date.now() });
+            alert(`Memanggil ${activePeer.name}...`);
         }
-
         function listenIncomingCalls() {
+            if (!db) return;
             db.ref('calls/' + currentUser.id).on('value', snap => {
                 const call = snap.val();
                 if (call && call.status === 'ringing') {
@@ -564,17 +640,11 @@
                 }
             });
         }
-
-        function rejectCall() {
-            db.ref('calls/' + currentUser.id).remove();
-            document.getElementById('incoming-call-modal').classList.add('hidden');
-        }
-
+        function rejectCall() { if (db) db.ref('calls/' + currentUser.id).remove(); document.getElementById('incoming-call-modal').classList.add('hidden'); }
         function acceptCall() {
-            db.ref('calls/' + currentUser.id).remove();
+            if (db) db.ref('calls/' + currentUser.id).remove();
             document.getElementById('incoming-call-modal').classList.add('hidden');
-            const name = document.getElementById('caller-name').innerText;
-            openChat(currentIncomingCallId, name);
+            openChat(currentIncomingCallId, document.getElementById('caller-name').innerText);
             document.getElementById('ht-panel').classList.remove('hidden');
         }
     </script>
