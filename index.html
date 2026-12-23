@@ -42,7 +42,7 @@
         </div>
     </div>
 
-    <!-- HEADER APLIKASI (MIRIP WHATSAPP) -->
+    <!-- HEADER APLIKASI -->
     <header class="wa-header px-4 py-3 flex items-center justify-between shadow-md z-10">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-[#075E54] font-bold text-lg">
@@ -65,10 +65,9 @@
 
     <!-- AREA PESAN CHAT -->
     <main id="chat-box" class="flex-1 wa-bg overflow-y-auto p-4 space-y-3">
-        <!-- Pesan akan muncul di sini -->
         <div class="text-center">
             <span class="bg-[#e1f3fb] text-gray-600 text-[11px] px-3 py-1 rounded-lg shadow-sm">
-                🔒 Pesan & suara HT terenkripsi di channel personal Anda.
+                🔒 Pesan & suara HT terhubung real-time di channel ini.
             </span>
         </div>
     </main>
@@ -91,7 +90,7 @@
         </button>
     </div>
 
-    <!-- INPUT CHAT (MIRIP WHATSAPP) -->
+    <!-- INPUT CHAT -->
     <footer class="bg-[#f0f2f5] px-2 py-2 flex items-center space-x-2">
         <div class="flex-1 bg-white rounded-full flex items-center px-4 py-2 shadow-sm">
             <input type="text" id="msg-input" placeholder="Ketik pesan..." onkeypress="handleKeyPress(event)"
@@ -105,15 +104,37 @@
         </button>
     </footer>
 
-    <!-- LOGIKA JAVASCRIPT (FIREBASE & AUDIO HT) -->
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <!-- LOGIKA JAVASCRIPT -->
     <script>
+        // ============================================================
+        // GANTI BAGIAN INI DENGAN KONFIGURASI FIREBASE MILIK ANDA
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "GANTI_DENGAN_API_KEY_ANDA",
+            authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://GANTI_DENGAN_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "GANTI_DENGAN_PROJECT_ID",
+            storageBucket: "GANTI_DENGAN_PROJECT_ID.appspot.com",
+            messagingSenderId: "GANTI_DENGAN_SENDER_ID",
+            appId: "GANTI_DENGAN_APP_ID"
+        };
+        // ============================================================
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
         let currentUser = "";
         let currentRoom = "";
         let mediaRecorder;
         let audioChunks = [];
         let deferredPrompt;
+        let activeRoomRef = null;
 
-        // Register Service Worker agar bisa di-install di HP
+        // Register Service Worker
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').then(() => console.log('SW Terdaftar'));
         }
@@ -133,15 +154,37 @@
 
         function enterApp() {
             const user = document.getElementById('username-input').value.trim();
-            const room = document.getElementById('room-input').value.trim();
+            const room = document.getElementById('room-input').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!user || !room) {
-                alert("Harap isi Nama dan Kode Ruangan!");
+                alert("Harap isi Nama dan Kode Ruangan (huruf/angka)!");
                 return;
             }
             currentUser = user;
             currentRoom = room;
             document.getElementById('room-status').innerText = `Channel: ${room} | Anda: ${user}`;
             document.getElementById('login-screen').classList.add('hidden');
+            
+            listenToMessages();
+        }
+
+        // Mendengarkan pesan masuk dari Firebase secara real-time
+        function listenToMessages() {
+            if (activeRoomRef) activeRoomRef.off();
+            activeRoomRef = db.ref('channels/' + currentRoom + '/messages');
+            
+            activeRoomRef.limitToLast(50).on('child_added', (snapshot) => {
+                const data = snapshot.val();
+                if (!data) return;
+                const isMine = data.sender === currentUser;
+                const isAudio = data.type === 'audio';
+                appendMessage(data.sender, data.content, isMine ? 'sent' : 'recv', isAudio, data.time);
+                
+                // Auto-play suara HT jika pesan dari orang lain
+                if (isAudio && !isMine) {
+                    const audio = new Audio(data.content);
+                    audio.play().catch(() => console.log("Autoplay diblokir browser, klik play manual."));
+                }
+            });
         }
 
         function handleKeyPress(e) {
@@ -151,29 +194,35 @@
         function sendMessage() {
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
-            if (!text) return;
+            if (!text || !activeRoomRef) return;
 
-            appendMessage(currentUser, text, 'sent');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            activeRoomRef.push({
+                sender: currentUser,
+                content: text,
+                type: 'text',
+                time: time,
+                timestamp: Date.now()
+            });
             input.value = '';
-            // Catatan: Untuk terhubung antar HP secara real-time, hubungkan fungsi ini ke Firebase Realtime DB (lihat panduan di bawah).
         }
 
-        function appendMessage(sender, content, type, isAudio = false) {
+        function appendMessage(sender, content, type, isAudio = false, time = "") {
             const box = document.getElementById('chat-box');
             const wrapper = document.createElement('div');
             wrapper.className = `flex ${type === 'sent' ? 'justify-end' : 'justify-start'}`;
             
-            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const displayTime = time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
             let bodyHtml = isAudio 
                 ? `<div class="flex items-center space-x-2"><i class="fa-solid fa-walkie-talkie text-red-600"></i><audio controls src="${content}" class="h-8 w-48"></audio></div>`
-                : `<p class="text-sm text-gray-800">${content}</p>`;
+                : `<p class="text-sm text-gray-800 break-words">${content}</p>`;
 
             wrapper.innerHTML = `
                 <div class="${type === 'sent' ? 'msg-sent' : 'msg-recv'} px-3 py-2 max-w-[80%] shadow-sm">
-                    <p class="text-[11px] font-bold ${type === 'sent' ? 'text-green-800' : 'text-blue-700'} mb-0.5">${sender}</p>
+                    <p class="text-[11px] font-bold ${type === 'sent' ? 'text-green-800' : 'text-blue-700'} mb-0.5">${isAudio ? sender + ' (HT)' : sender}</p>
                     ${bodyHtml}
-                    <p class="text-[9px] text-gray-500 text-right mt-1">${time} ${type === 'sent' ? '✓✓' : ''}</p>
+                    <p class="text-[9px] text-gray-500 text-right mt-1">${displayTime} ${type === 'sent' ? '✓✓' : ''}</p>
                 </div>
             `;
             box.appendChild(wrapper);
@@ -184,7 +233,7 @@
             document.getElementById('ht-panel').classList.toggle('hidden');
         }
 
-        // Fitur HT (Push to Talk)
+        // Fitur HT (Push to Talk) -> Kirim Audio Base64 ke Firebase
         async function startTalking(e) {
             if (e) e.preventDefault();
             const btn = document.getElementById('ptt-btn');
@@ -198,8 +247,20 @@
                 mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
                 mediaRecorder.onstop = () => {
                     const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                    const audioUrl = URL.createObjectURL(audioBlob);
-                    appendMessage(currentUser + " (HT)", audioUrl, 'sent', true);
+                    const reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = () => {
+                        const base64Audio = reader.result;
+                        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        activeRoomRef.push({
+                            sender: currentUser,
+                            content: base64Audio,
+                            type: 'audio',
+                            time: time,
+                            timestamp: Date.now()
+                        });
+                    };
+                    stream.getTracks().forEach(track => track.stop());
                 };
                 
                 mediaRecorder.start();
